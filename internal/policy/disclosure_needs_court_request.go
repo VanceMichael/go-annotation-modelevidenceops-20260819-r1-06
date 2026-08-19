@@ -1,8 +1,8 @@
 package policy
 
-import "modelevidenceops/internal/fault"
-
-func EvaluateDisclosureNeedsCourtRequest(ctx Context)(Result,error){
- if ctx.TenantID==""{return Result{},fault.New(fault.CodeInvalid,"policy.court_request","tenant is required")}
- return allow("request passed court_request validation"),nil
+func EvaluateDisclosureNeedsCourtRequest(ctx Context) (Result, error) {
+	contract := newDecisionContract(ctx, "court_request")
+	contract.RequireTenant()
+	contract.RejectWhen(!ctx.Flags["court_request_valid"], "court_request precondition failed")
+	return contract.Result()
 }
